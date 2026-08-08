@@ -216,13 +216,16 @@
   body.paper-110 .slip,
   body.paper-112 .slip { min-height: 120mm; }
 
+  /* Keep both copies together on the same printed page / continuous roll. */
   body.paper-58 .slip + .slip,
   body.paper-76 .slip + .slip,
   body.paper-80 .slip + .slip,
   body.paper-100 .slip + .slip,
   body.paper-110 .slip + .slip,
   body.paper-112 .slip + .slip {
-    page-break-before: always;
+    page-break-before: auto;
+    break-before: auto;
+    margin-top: 0;
   }
 
   body.paper-58 .row,
@@ -333,14 +336,30 @@
     <div class="field">
       <label>Slip Width / Height</label>
       <select id="slipSize">
-        <option value="210x148.5">210 × 148.5 mm</option>
-        <option value="148x105">148 × 105 mm</option>
+        <option value="210x148.5">210 × 148.5 mm — A4 half</option>
+        <option value="148x105">148 × 105 mm — A5 half</option>
+        <option value="58x80">58 × 80 mm</option>
+        <option value="58x100">58 × 100 mm</option>
         <option value="58x120">58 × 120 mm</option>
+        <option value="58x150">58 × 150 mm</option>
+        <option value="76x80">76 × 80 mm</option>
+        <option value="76x100">76 × 100 mm</option>
         <option value="76x115">76 × 115 mm</option>
+        <option value="76x150">76 × 150 mm</option>
+        <option value="80x80">80 × 80 mm</option>
+        <option value="80x100">80 × 100 mm</option>
         <option value="80x110">80 × 110 mm</option>
+        <option value="80x120">80 × 120 mm</option>
+        <option value="80x150">80 × 150 mm</option>
+        <option value="100x100">100 × 100 mm</option>
         <option value="100x120">100 × 120 mm</option>
+        <option value="100x150">100 × 150 mm</option>
+        <option value="110x100">110 × 100 mm</option>
         <option value="110x120">110 × 120 mm</option>
+        <option value="110x150">110 × 150 mm</option>
+        <option value="112x100">112 × 100 mm</option>
         <option value="112x120">112 × 120 mm</option>
+        <option value="112x150">112 × 150 mm</option>
         <option value="custom">Custom / Manual</option>
       </select>
       <div id="customSize" style="display:none; margin-top:6px; gap:6px;">
@@ -356,7 +375,7 @@
   </div>
 
   <div class="size-note">
-    <b>Recommended:</b> Select the size that matches your printer machine. Small thermal machines can use
+    <b>Recommended:</b> Select the slip size that matches your paper. <b>Both copies are kept together on the same page/continuous roll.</b> Small thermal machines can use
     58 mm or 76 mm. Common weighbridge/thermal machines can use 80, 100, 110 or 112 mm. A4/A5 options
     print two slips on one sheet.
   </div>
