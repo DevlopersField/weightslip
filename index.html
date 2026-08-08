@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weighbridge Slip Printer</title>
+<style id="pageSizeStyle">
+  @page { size: 10in 12in; margin: 0; }
+</style>
 <style>
   * { box-sizing: border-box; }
 
@@ -87,9 +90,28 @@
     padding: 18px 22px;
     font-family: "Courier New", Courier, monospace;
     position: relative;
+    text-transform: uppercase;
+    max-width: 100%;
   }
 
-  .slip + .slip { margin-top: 20px; }
+  .perf-divider {
+    height: 40px;
+    position: relative;
+  }
+
+  .perf-divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed #555;
+  }
+
+  /* Extra copies beyond one sheet's slip count start a fresh printed page */
+  .slip.sheet-start {
+    page-break-before: always;
+  }
 
   .slip-title {
     text-align: center;
@@ -148,48 +170,52 @@
     .row, .weight-row { grid-template-columns: 1fr; }
   }
 
-  /* Default print: A4 portrait with TWO slips on one sheet */
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
+  /* Default print: dot matrix continuous feed, 10 x 12 in (80-col), TWO slips on one sheet, no gap.
+     Actual @page size per paper choice is injected into the #pageSizeStyle tag (in <head>) by
+     JS (setPaperClass) — CSS @page cannot be scoped by a class selector, and a static @page rule
+     here would come later in the cascade and always win over the injected one. */
 
   @media print {
     body { background: #fff; padding: 0; }
     .panel { display: none !important; }
-    #printArea { width: 210mm; margin: 0; }
+    #printArea { width: 10in; max-width: none; margin: 0; }
     .slip {
-      width: 210mm;
-      height: 148.5mm;
-      padding: 10mm 12mm;
+      width: 10in;
+      max-width: none;
+      height: auto;
+      padding: 8mm 12mm;
       border: 0;
-      border-bottom: 1px dashed #555;
       overflow: hidden;
     }
-    .slip + .slip { margin-top: 0; }
     .slip-size { color: #555; }
+    .perf-divider { display: block; }
+  }
+
+  /* Dot matrix continuous feed, 15 x 12 in (132-col wide) */
+  body.paper-dm132 #printArea { width: 15in; }
+
+  body.paper-dm132 .slip {
+    width: 15in;
+    height: auto;
+  }
+
+  /* A4: two slips on one A4 sheet */
+  body.paper-a4 #printArea { width: 210mm; }
+
+  body.paper-a4 .slip {
+    width: 210mm;
+    height: calc(148.5mm - 20px);
   }
 
   /* A5: two slips on one A5 sheet */
-  body.paper-a5 @page {
-    size: A5 portrait;
-  }
-
   body.paper-a5 #printArea { width: 148mm; }
 
   body.paper-a5 .slip {
     width: 148mm;
-    height: 105mm;
+    height: calc(105mm - 20px);
   }
 
-  /* Small and thermal machines: one slip per printed page */
-  body.paper-58 @page { size: 58mm auto; margin: 0; }
-  body.paper-76 @page { size: 76mm auto; margin: 0; }
-  body.paper-80 @page { size: 80mm auto; margin: 0; }
-  body.paper-100 @page { size: 100mm auto; margin: 0; }
-  body.paper-110 @page { size: 110mm auto; margin: 0; }
-  body.paper-112 @page { size: 112mm auto; margin: 0; }
-
+  /* Small and thermal machines: one slip per printed page, no shared divider */
   body.paper-58 #printArea { width: 58mm; }
   body.paper-76 #printArea { width: 76mm; }
   body.paper-80 #printArea { width: 80mm; }
@@ -216,15 +242,6 @@
   body.paper-110 .slip,
   body.paper-112 .slip { min-height: 120mm; }
 
-  body.paper-58 .slip + .slip,
-  body.paper-76 .slip + .slip,
-  body.paper-80 .slip + .slip,
-  body.paper-100 .slip + .slip,
-  body.paper-110 .slip + .slip,
-  body.paper-112 .slip + .slip {
-    page-break-before: always;
-  }
-
   body.paper-58 .row,
   body.paper-76 .row,
   body.paper-80 .row,
@@ -250,7 +267,7 @@
 
 <div class="panel">
   <h1>Weighbridge Slip Printer</h1>
-  <p class="help">Enter the details manually. Date & time are automatically taken from the computer clock. Print creates 2 identical slips on one sheet.</p>
+  <p class="help">Enter the details manually. Date & time are automatically taken from the computer clock. Set "No. of Copies" to control how many identical slips get printed (2 per sheet by default, more copies add extra sheets).</p>
 
   <div class="grid">
     <div class="field">
@@ -319,6 +336,8 @@
     <div class="field wide">
       <label>Paper / Printer Machine Size</label>
       <select id="paper">
+        <option value="dm80" selected>Dot Matrix — 10 × 12 in (80 col) — 2 slips</option>
+        <option value="dm132">Dot Matrix — 15 × 12 in (132 col) — 2 slips</option>
         <option value="a4">A4 — 210 × 297 mm — 2 slips</option>
         <option value="a5">A5 — 148 × 210 mm — 2 slips</option>
         <option value="58">Small Thermal — 58 mm — 1 slip</option>
@@ -333,6 +352,8 @@
     <div class="field">
       <label>Slip Width / Height</label>
       <select id="slipSize">
+        <option value="254x304.8">254 × 304.8 mm (10 × 12 in)</option>
+        <option value="381x304.8">381 × 304.8 mm (15 × 12 in)</option>
         <option value="210x148.5">210 × 148.5 mm</option>
         <option value="148x105">148 × 105 mm</option>
         <option value="58x120">58 × 120 mm</option>
@@ -348,10 +369,15 @@
         <input id="customHeight" type="number" min="1" step="0.1" placeholder="Height mm">
       </div>
     </div>
+
+    <div class="field">
+      <label>No. of Copies</label>
+      <input id="copies" type="number" min="1" max="20" step="1" value="2">
+    </div>
   </div>
 
   <div class="buttons">
-    <button class="print-btn" onclick="printSlips()">Print 2 Slips</button>
+    <button class="print-btn" id="printBtn" onclick="printSlips()">Print 2 Slips</button>
     <button class="clear-btn" onclick="clearForm()">Clear</button>
   </div>
 
@@ -362,10 +388,7 @@
   </div>
 </div>
 
-<div id="printArea">
-  <div class="slip" id="slip1"></div>
-  <div class="slip" id="slip2"></div>
-</div>
+<div id="printArea"></div>
 
 <script>
 const fields = [
@@ -445,58 +468,60 @@ function slipHTML(copyNo) {
   `;
 }
 
+const PAPER_INFO = {
+  dm80:  { cls: null,          pageSize: "10in auto", slipSize: "254x304.8", continuous: true, text: "PAPER: DOT MATRIX 10 × 12 in (80 COL) | 2 SLIPS" },
+  dm132: { cls: "paper-dm132", pageSize: "15in auto", slipSize: "381x304.8", continuous: true, text: "PAPER: DOT MATRIX 15 × 12 in (132 COL) | 2 SLIPS" },
+  a4:    { cls: "paper-a4",    pageSize: "A4 portrait", slipSize: "210x148.5", perSheet: 2, text: "PAPER: A4 (210 × 297 mm) | 2 SLIPS" },
+  a5:    { cls: "paper-a5",    pageSize: "A5 portrait", slipSize: "148x105",   perSheet: 2, text: "PAPER: A5 (148 × 210 mm) | 2 SLIPS" },
+  "58":  { cls: "paper-58",    pageSize: "58mm auto",   slipSize: "58x120",    perSheet: 1, text: "PAPER: 58 mm SMALL THERMAL" },
+  "76":  { cls: "paper-76",    pageSize: "76mm auto",   slipSize: "76x115",    perSheet: 1, text: "PAPER: 76 mm SMALL THERMAL" },
+  "80":  { cls: "paper-80",    pageSize: "80mm auto",   slipSize: "80x110",    perSheet: 1, text: "PAPER: 80 mm THERMAL" },
+  "100": { cls: "paper-100",   pageSize: "100mm auto",  slipSize: "100x120",   perSheet: 1, text: "PAPER: 100 mm THERMAL" },
+  "110": { cls: "paper-110",   pageSize: "110mm auto",  slipSize: "110x120",   perSheet: 1, text: "PAPER: 110 mm THERMAL" },
+  "112": { cls: "paper-112",   pageSize: "112mm auto",  slipSize: "112x120",   perSheet: 1, text: "PAPER: 112 mm THERMAL" }
+};
+
 function getSizeText() {
   const paper = document.getElementById("paper").value;
-  const sizes = {
-    a4: "PAPER: A4 (210 × 297 mm) | 2 SLIPS",
-    a5: "PAPER: A5 (148 × 210 mm) | 2 SLIPS",
-    "58": "PAPER: 58 mm SMALL THERMAL",
-    "76": "PAPER: 76 mm SMALL THERMAL",
-    "80": "PAPER: 80 mm THERMAL",
-    "100": "PAPER: 100 mm THERMAL",
-    "110": "PAPER: 110 mm THERMAL",
-    "112": "PAPER: 112 mm THERMAL"
-  };
-  return sizes[paper] || sizes.a4;
+  return (PAPER_INFO[paper] || PAPER_INFO.dm80).text;
+}
+
+function copiesCount() {
+  const n = parseInt(value("copies"), 10);
+  return Number.isNaN(n) || n < 1 ? 1 : Math.min(n, 20);
 }
 
 function updatePreview() {
-  document.getElementById("slip1").innerHTML = slipHTML(1);
-  document.getElementById("slip2").innerHTML = slipHTML(2);
+  const paper = document.getElementById("paper").value;
+  const info = PAPER_INFO[paper] || PAPER_INFO.dm80;
+  const perSheet = info.continuous ? Infinity : info.perSheet;
+  const copies = copiesCount();
+
+  let html = "";
+  for (let i = 1; i <= copies; i++) {
+    const startsNewSheet = i > 1 && (i - 1) % perSheet === 0;
+    if (i > 1) {
+      html += startsNewSheet ? "" : `<div class="perf-divider"></div>`;
+    }
+    html += `<div class="slip${startsNewSheet ? " sheet-start" : ""}" id="slip${i}">${slipHTML(i)}</div>`;
+  }
+
+  document.getElementById("printArea").innerHTML = html;
+  document.getElementById("printBtn").textContent = `Print ${copies} Slip${copies === 1 ? "" : "s"}`;
 }
 
 function setPaperClass() {
   document.body.classList.remove(
-    "paper-a5", "paper-58", "paper-76", "paper-80",
-    "paper-100", "paper-110", "paper-112"
+    ...Object.values(PAPER_INFO).map(p => p.cls).filter(Boolean)
   );
 
   const paper = document.getElementById("paper").value;
+  const info = PAPER_INFO[paper] || PAPER_INFO.dm80;
 
-  if (paper === "a5") {
-    document.body.classList.add("paper-a5");
-    document.getElementById("slipSize").value = "148x105";
-  } else if (paper === "58") {
-    document.body.classList.add("paper-58");
-    document.getElementById("slipSize").value = "58x120";
-  } else if (paper === "76") {
-    document.body.classList.add("paper-76");
-    document.getElementById("slipSize").value = "76x115";
-  } else if (paper === "80") {
-    document.body.classList.add("paper-80");
-    document.getElementById("slipSize").value = "80x110";
-  } else if (paper === "100") {
-    document.body.classList.add("paper-100");
-    document.getElementById("slipSize").value = "100x120";
-  } else if (paper === "110") {
-    document.body.classList.add("paper-110");
-    document.getElementById("slipSize").value = "110x120";
-  } else if (paper === "112") {
-    document.body.classList.add("paper-112");
-    document.getElementById("slipSize").value = "112x120";
-  } else {
-    document.getElementById("slipSize").value = "210x148.5";
-  }
+  if (info.cls) document.body.classList.add(info.cls);
+  document.getElementById("slipSize").value = info.slipSize;
+  document.getElementById("pageSizeStyle").textContent =
+    `@page { size: ${info.pageSize}; margin: 0; }`;
 
   updatePreview();
 }
@@ -511,6 +536,7 @@ function clearForm() {
   document.getElementById("payment").value = "Cash";
   document.getElementById("paymentManual").value = "";
   document.getElementById("paymentManual").style.display = "none";
+  document.getElementById("copies").value = "2";
   updatePreview();
 }
 
@@ -528,6 +554,8 @@ document.getElementById("paymentManual").addEventListener("input", updatePreview
 
 document.getElementById("paper").addEventListener("change", setPaperClass);
 
+document.getElementById("copies").addEventListener("input", updatePreview);
+
 document.getElementById("slipSize").addEventListener("change", function () {
   const custom = document.getElementById("customSize");
   custom.style.display = this.value === "custom" ? "flex" : "none";
@@ -542,6 +570,7 @@ function updateCurrentDateTime() {
   updatePreview();
 }
 
+setPaperClass();
 updateCurrentDateTime();
 setInterval(updateCurrentDateTime, 1000);
 </script>
