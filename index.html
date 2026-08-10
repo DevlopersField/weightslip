@@ -95,7 +95,7 @@
   }
 
   .perf-divider {
-    height: 40px;
+    height: 240px;
     position: relative;
   }
 
@@ -115,9 +115,15 @@
 
   .slip-title {
     text-align: center;
-    font-weight: 700;
     font-size: 17px;
     margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .jmd {
+    text-align: center;
+    font-weight: 700;
+    font-size: 20px;
     letter-spacing: 1px;
   }
 
@@ -140,17 +146,42 @@
     margin: 6px 0;
   }
 
-  .item b { font-weight: 700; }
+  .item b { font-weight: 400; }
   .weight-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 4px;
     margin-top: 10px;
   }
 
   .weight {
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .weight-line {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .weight-line .wname {
+    display: inline-block;
+    min-width: 130px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .weight-line .colon {
+    margin-right: 8px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .datetime-row {
+    text-align: center;
+    font-weight: 400;
+    margin: 6px 0;
   }
 
   .copy {
@@ -189,6 +220,11 @@
     }
     .slip-size { color: #555; }
     .perf-divider { display: block; }
+    .jmd { font-size: 26px; }
+    .row .item { font-size: 13px; }
+    .datetime-row { font-size: 52px; margin: 4px 0; }
+    .weight-line .wname, .weight-line .colon { font-size: 24px; }
+    .weight-line .weight { font-size: 110px; }
   }
 
   /* Dot matrix continuous feed, 15 x 12 in (132-col wide) */
@@ -319,8 +355,13 @@
     </div>
 
     <div class="field">
-      <label>Date & Time</label>
-      <input id="dateTime" readonly>
+      <label>Date</label>
+      <input id="date">
+    </div>
+
+    <div class="field">
+      <label>Time</label>
+      <input id="time">
     </div>
 
     <div class="field">
@@ -393,7 +434,7 @@
 <script>
 const fields = [
   "serial","vehicle","vehicleType","charges","material","partyRef",
-  "driver","gross","tare"
+  "driver","gross","tare","date","time"
 ];
 
 function value(id) {
@@ -415,7 +456,7 @@ function pad(n) {
 
 function currentDateTime() {
   const now = new Date();
-  const date = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
+  const date = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
   const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   return { date, time, display: `${date} ${time}` };
 }
@@ -430,7 +471,7 @@ function netWeight() {
 function slipHTML(copyNo) {
   return `
     <div class="copy">COPY ${copyNo}</div>
- 
+    <div class="jmd">JAI MATA DI</div>
 
     <div class="line"></div>
 
@@ -449,19 +490,16 @@ function slipHTML(copyNo) {
     <div class="row">
       <div class="item"><b>PAYMENT:</b> ${paymentValue()}</div>
       <div class="item"><b>DRIVER:</b> ${value("driver")}</div>
-      <div class="item"><b>DATE:</b> ${currentDateTime().date}</div>
     </div>
 
-    <div class="row">
-      <div class="item"><b>TIME:</b> ${currentDateTime().time}</div>
-    </div>
+    <div class="datetime-row">${value("date")} &nbsp; ${value("time")}</div>
 
     <div class="line"></div>
 
     <div class="weight-row">
-      <div class="item"><b>GROSS WEIGHT:</b><br><span class="weight">${value("gross")} KG</span></div>
-      <div class="item"><b>TARE WEIGHT:</b><br><span class="weight">${value("tare")} KG</span></div>
-      <div class="item"><b>NET WEIGHT:</b><br><span class="weight">${netWeight()} KG</span></div>
+      <div class="weight-line"><span class="wname">GROSS WEIGHT</span><span class="colon">:</span><span class="weight">${value("gross")} KG</span></div>
+      <div class="weight-line"><span class="wname">TARE WEIGHT</span><span class="colon">:</span><span class="weight">${value("tare")} KG</span></div>
+      <div class="weight-line"><span class="wname">NET WEIGHT</span><span class="colon">:</span><span class="weight">${netWeight()} KG</span></div>
     </div>
 
     <div class="line"></div>
@@ -537,6 +575,7 @@ function clearForm() {
   document.getElementById("paymentManual").value = "";
   document.getElementById("paymentManual").style.display = "none";
   document.getElementById("copies").value = "2";
+  prefillDateTime();
   updatePreview();
 }
 
@@ -564,15 +603,15 @@ document.getElementById("slipSize").addEventListener("change", function () {
 document.getElementById("customWidth").addEventListener("input", updatePreview);
 document.getElementById("customHeight").addEventListener("input", updatePreview);
 
-function updateCurrentDateTime() {
+function prefillDateTime() {
   const dt = currentDateTime();
-  document.getElementById("dateTime").value = dt.display;
-  updatePreview();
+  document.getElementById("date").value = dt.date;
+  document.getElementById("time").value = dt.time;
 }
 
 setPaperClass();
-updateCurrentDateTime();
-setInterval(updateCurrentDateTime, 1000);
+prefillDateTime();
+updatePreview();
 </script>
 
 </body>
