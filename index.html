@@ -95,7 +95,7 @@
   }
 
   .perf-divider {
-    height: 240px;
+    height: 192px;
     position: relative;
   }
 
@@ -136,23 +136,23 @@
 
   .line {
     border-top: 1px dashed #555;
-    margin: 7px 0 9px;
+    margin: 3px 0 4px;
   }
 
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px;
-    margin: 3px 0;
+    gap: 2px;
+    margin: 0;
   }
 
-  .item { font-size: 20px; }
-  .item b { font-weight: 400; }
+  .item { font-size: 17px; line-height: 1.15; }
+  .item b { font-weight: 400; font-size: 15px; }
   .weight-row {
     display: grid;
     grid-template-columns: 1fr;
     gap: 0;
-    margin-top: 10px;
+    margin-top: 2px;
   }
 
   .weight {
@@ -164,6 +164,7 @@
   .weight-line {
     display: flex;
     align-items: baseline;
+    line-height: 1;
   }
 
   .weight-line .wname {
@@ -179,11 +180,20 @@
     font-weight: 400;
   }
 
+  .weight-line .wdt {
+    margin-left: auto;
+    margin-right: 40px;
+    font-size: 18px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
   .datetime-row {
     text-align: center;
     font-weight: 400;
     font-size: 28.8px;
-    margin: 6px 0;
+    line-height: 1;
+    margin: 2px 0;
   }
 
   .copy {
@@ -458,6 +468,14 @@ function currentDateTime() {
   return { date, time, display: `${date} ${time}` };
 }
 
+function shortDateTime() {
+  const d = value("date").split(".");
+  const t = value("time").split(":");
+  const shortDate = d.length === 3 ? `${d[0]}.${d[1]}.${d[2].slice(-2)}` : d.join(".");
+  const shortTime = t.slice(0, 2).join(":");
+  return `${shortDate},${shortTime}`;
+}
+
 function netWeight() {
   const gross = parseFloat(value("gross"));
   const tare = parseFloat(value("tare"));
@@ -479,7 +497,7 @@ function slipHTML(copyNo) {
     </div>
 
     <div class="row">
-      <div class="item"><b>CHARGES:</b> ${value("charges")}</div>
+      <div class="item"><b>CHARGES:</b> ${value("charges")}/-</div>
       <div class="item"><b>MATERIAL:</b> ${value("material")}</div>
       <div class="item"><b>PARTY REF:</b> ${value("partyRef")}</div>
     </div>
@@ -494,8 +512,8 @@ function slipHTML(copyNo) {
     <div class="line"></div>
 
     <div class="weight-row">
-      <div class="weight-line"><span class="wname">GROSS WEIGHT</span><span class="colon">:</span><span class="weight">${value("gross")} KG</span></div>
-      <div class="weight-line"><span class="wname">TARE WEIGHT</span><span class="colon">:</span><span class="weight">${value("tare")} KG</span></div>
+      <div class="weight-line"><span class="wname">GROSS WEIGHT</span><span class="colon">:</span><span class="weight">${value("gross")} KG</span><span class="wdt">${shortDateTime()}</span></div>
+      <div class="weight-line"><span class="wname">TARE WEIGHT</span><span class="colon">:</span><span class="weight">${value("tare")} KG</span><span class="wdt">${shortDateTime()}</span></div>
       <div class="weight-line"><span class="wname">NET WEIGHT</span><span class="colon">:</span><span class="weight">${netWeight()} KG</span></div>
     </div>
 
