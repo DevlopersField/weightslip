@@ -52,6 +52,28 @@
     font-size: 14px;
   }
 
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #111;
+    cursor: pointer;
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+  }
+
+  .checkbox-field label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 0;
+    cursor: pointer;
+  }
+
   .wide { grid-column: span 2; }
   .full { grid-column: 1 / -1; }
 
@@ -381,6 +403,20 @@
       <input id="tare" type="number" step="0.01" placeholder="4660">
     </div>
 
+    <div class="field wide checkbox-field">
+      <label><input type="checkbox" id="tareUseDiff"> Use different Date &amp; Time for Tare Weight</label>
+    </div>
+
+    <div class="field" id="tareDateField" style="display:none">
+      <label>Tare Date</label>
+      <input id="tareDate">
+    </div>
+
+    <div class="field" id="tareTimeField" style="display:none">
+      <label>Tare Time</label>
+      <input id="tareTime">
+    </div>
+
     <div class="field wide">
       <label>Paper / Printer Machine Size</label>
       <select id="paper">
@@ -441,7 +477,7 @@
 <script>
 const fields = [
   "serial","vehicle","vehicleType","charges","material","partyRef",
-  "driver","gross","tare","date","time"
+  "driver","gross","tare","date","time","tareDate","tareTime"
 ];
 
 function value(id) {
@@ -468,12 +504,23 @@ function currentDateTime() {
   return { date, time, display: `${date} ${time}` };
 }
 
-function shortDateTime() {
-  const d = value("date").split(".");
-  const t = value("time").split(":");
+function formatDateTime(dateStr, timeStr) {
+  const d = dateStr.split(".");
+  const t = timeStr.split(":");
   const shortDate = d.length === 3 ? `${d[0]}.${d[1]}.${d[2].slice(-2)}` : d.join(".");
   const shortTime = t.slice(0, 2).join(":");
   return `${shortDate},${shortTime}`;
+}
+
+function shortDateTime() {
+  return formatDateTime(value("date"), value("time"));
+}
+
+function tareDateTime() {
+  if (document.getElementById("tareUseDiff").checked) {
+    return formatDateTime(value("tareDate"), value("tareTime"));
+  }
+  return shortDateTime();
 }
 
 function netWeight() {
@@ -513,7 +560,7 @@ function slipHTML(copyNo) {
 
     <div class="weight-row">
       <div class="weight-line"><span class="wname">GROSS WEIGHT</span><span class="colon">:</span><span class="weight">${value("gross")} KG</span><span class="wdt">${shortDateTime()}</span></div>
-      <div class="weight-line"><span class="wname">TARE WEIGHT</span><span class="colon">:</span><span class="weight">${value("tare")} KG</span><span class="wdt">${shortDateTime()}</span></div>
+      <div class="weight-line"><span class="wname">TARE WEIGHT</span><span class="colon">:</span><span class="weight">${value("tare")} KG</span><span class="wdt">${tareDateTime()}</span></div>
       <div class="weight-line"><span class="wname">NET WEIGHT</span><span class="colon">:</span><span class="weight">${netWeight()} KG</span></div>
     </div>
 
@@ -590,6 +637,9 @@ function clearForm() {
   document.getElementById("paymentManual").value = "";
   document.getElementById("paymentManual").style.display = "none";
   document.getElementById("copies").value = "2";
+  document.getElementById("tareUseDiff").checked = false;
+  document.getElementById("tareDateField").style.display = "none";
+  document.getElementById("tareTimeField").style.display = "none";
   prefillDateTime();
   updatePreview();
 }
@@ -605,6 +655,13 @@ document.getElementById("payment").addEventListener("change", function () {
 });
 
 document.getElementById("paymentManual").addEventListener("input", updatePreview);
+
+document.getElementById("tareUseDiff").addEventListener("change", function () {
+  const show = this.checked ? "block" : "none";
+  document.getElementById("tareDateField").style.display = show;
+  document.getElementById("tareTimeField").style.display = show;
+  updatePreview();
+});
 
 document.getElementById("paper").addEventListener("change", setPaperClass);
 
@@ -622,6 +679,8 @@ function prefillDateTime() {
   const dt = currentDateTime();
   document.getElementById("date").value = dt.date;
   document.getElementById("time").value = dt.time;
+  document.getElementById("tareDate").value = dt.date;
+  document.getElementById("tareTime").value = dt.time;
 }
 
 setPaperClass();
